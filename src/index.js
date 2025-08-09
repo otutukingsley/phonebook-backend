@@ -3,6 +3,9 @@ import { notFound, errorHandler } from "./middleware/error.js";
 import cors from "cors";
 import morgan from "morgan";
 import dotenv from "dotenv";
+import contactsRouter from "./routes/contacts.js";
+import usersRouter from "./routes/users.js";
+import authRouter from "./routes/auth.js";
 
 dotenv.config();
 
@@ -30,6 +33,10 @@ if (process.env.NODE_ENV === "development") {
 app.get("/", (req, res) => {
   res.json({ message: "Phone Book Backend is running" });
 });
+
+app.use("/api/contacts", contactsRouter);
+app.use("/api/users", usersRouter);
+app.use("/api/auth", authRouter);
 
 app.use(notFound);
 app.use(errorHandler);

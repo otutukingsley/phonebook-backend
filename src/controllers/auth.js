@@ -4,11 +4,11 @@ import { validationResult } from "express-validator";
 import User from "../models/user.js";
 import generateToken from "../utils/generateToken.js";
 
-const getUser = asyncHandler(async (req, res) => {
+export const getUser = asyncHandler(async (req, res) => {
   res.json(req.user);
 });
 
-const loginUser = asyncHandler(async (req, res) => {
+export const loginUser = asyncHandler(async (req, res) => {
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
     res.status(400);

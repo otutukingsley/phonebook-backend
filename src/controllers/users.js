@@ -4,7 +4,7 @@ import { validationResult } from "express-validator";
 import User from "../models/user.js";
 import generateToken from "../utils/generateToken.js";
 
-const registerUser = asyncHandler(async (req, res) => {
+export const registerUser = asyncHandler(async (req, res) => {
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
     res.status(400);
@@ -38,5 +38,3 @@ const registerUser = asyncHandler(async (req, res) => {
     token: generateToken(email),
   });
 });
-
-export default { registerUser };

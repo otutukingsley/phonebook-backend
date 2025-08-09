@@ -3,12 +3,12 @@ import { v4 as uuidv4 } from "uuid";
 import Contact from "../models/contact.js";
 import { validationResult } from "express-validator";
 
-const getContacts = asyncHandler(async (req, res) => {
+export const getContacts = asyncHandler(async (req, res) => {
   const contacts = await Contact.query("userEmail").eq(req.user.email).exec();
   res.json(contacts);
 });
 
-const addContact = asyncHandler(async (req, res) => {
+export const addContact = asyncHandler(async (req, res) => {
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
     res.status(400);
@@ -35,7 +35,7 @@ const addContact = asyncHandler(async (req, res) => {
   res.status(201).json(newContact);
 });
 
-const updateContact = asyncHandler(async (req, res) => {
+export const updateContact = asyncHandler(async (req, res) => {
   const { name, email, phone, type } = req.body;
 
   const contact = await Contact.get({
@@ -56,7 +56,7 @@ const updateContact = asyncHandler(async (req, res) => {
   res.json(updatedContact);
 });
 
-const deleteContact = asyncHandler(async (req, res) => {
+export const deleteContact = asyncHandler(async (req, res) => {
   const contact = await Contact.get({
     id: req.params.id,
     userEmail: req.user.email,
@@ -69,5 +69,3 @@ const deleteContact = asyncHandler(async (req, res) => {
   await contact.delete();
   res.json({ message: "Contact removed" });
 });
-
-export default { getContacts, addContact, updateContact, deleteContact };
