@@ -1,0 +1,40 @@
+import express from "express";
+import { notFound, errorHandler } from "./middleware/error.js";
+import cors from "cors";
+import morgan from "morgan";
+import dotenv from "dotenv";
+
+dotenv.config();
+
+const app = express();
+
+app.use(
+  express.json({
+    limit: "100mb",
+  })
+);
+
+app.use(
+  cors({
+    credentials: true,
+    methods: ["GET", "POST", "DELETE", "PUT"],
+    origin: ["http://localhost:3000"],
+  })
+);
+
+if (process.env.NODE_ENV === "development") {
+  app.use(morgan("dev"));
+}
+
+// Test endpoint to verify server
+app.get("/", (req, res) => {
+  res.json({ message: "Phone Book Backend is running" });
+});
+
+app.use(notFound);
+app.use(errorHandler);
+
+const port = process.env.PORT || 5500;
+app.listen(port, () => {
+  console.log(`Server running on port ${port}`);
+});
