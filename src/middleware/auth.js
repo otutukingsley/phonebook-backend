@@ -5,28 +5,34 @@ import User from "../models/user.js";
 export const protect = asyncHandler(async (req, res, next) => {
   let token;
 
-  if (
+  // Check for token in cookies
+  if (req.cookies.jwt) {
+    token = req.cookies.jwt;
+  } else if (
     req.headers.authorization &&
     req.headers.authorization.startsWith("Bearer ")
   ) {
-    try {
-      token = req.headers.authorization.split(" ")[1];
-      const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    // Fallback to Authorization header for compatibility
+    token = req.headers.authorization.split(" ")[1];
+  }
 
-      const user = await User.get({ email: decoded.email });
-      if (!user) {
-        res.status(401);
-        throw new Error("Not authorized, user not found");
-      }
-
-      req.user = { email: user.email, name: user.name };
-      next();
-    } catch (error) {
-      res.status(401);
-      throw new Error("Not authorized, token invalid");
-    }
-  } else {
+  if (!token) {
     res.status(401);
     throw new Error("Not authorized, no token");
+  }
+
+  try {
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const user = await User.get({ email: decoded.email });
+    if (!user) {
+      res.status(401);
+      throw new Error("Not authorized, user not found");
+    }
+
+    req.user = { email: user.email, name: user.name };
+    next();
+  } catch (error) {
+    res.status(401);
+    throw new Error("Not authorized, token invalid");
   }
 });

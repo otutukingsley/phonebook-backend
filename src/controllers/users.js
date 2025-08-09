@@ -34,7 +34,13 @@ export const registerUser = asyncHandler(async (req, res) => {
     createdAt: new Date().toISOString(),
   });
 
-  res.status(201).json({
-    token: generateToken(email),
+  const token = generateToken(email);
+  res.cookie("jwt", token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "strict",
+    maxAge: 30 * 24 * 60 * 60 * 1000,
   });
+
+  res.status(201).json({ message: "User registered successfully" });
 });

@@ -34,9 +34,15 @@ export const loginUser = asyncHandler(async (req, res) => {
     throw new Error("Invalid credentials");
   }
 
-  res.json({
-    token: generateToken(email),
+  const token = generateToken(email);
+  res.cookie("jwt", token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "strict",
+    maxAge: 30 * 24 * 60 * 60 * 1000,
   });
+
+  res.json({ message: "Login successful" });
 });
 
 export default { getUser, loginUser };

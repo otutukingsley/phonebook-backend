@@ -1,8 +1,9 @@
 import express from "express";
-import { notFound, errorHandler } from "./middleware/error.js";
 import cors from "cors";
 import morgan from "morgan";
 import dotenv from "dotenv";
+import cookieParser from "cookie-parser";
+import { notFound, errorHandler } from "./middleware/error.js";
 import contactsRouter from "./routes/contacts.js";
 import usersRouter from "./routes/users.js";
 import authRouter from "./routes/auth.js";
@@ -16,6 +17,8 @@ app.use(
     limit: "100mb",
   })
 );
+
+app.use(cookieParser());
 
 app.use(
   cors({
