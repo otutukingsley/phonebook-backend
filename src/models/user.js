@@ -20,6 +20,8 @@ const userSchema = new dynamoose.Schema({
   },
 });
 
-const User = dynamoose.model("Users", userSchema);
+const User = dynamoose.model("phonebook_backend_users", userSchema, {
+  create: false,
+});
 
 export default User;

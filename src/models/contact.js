@@ -32,6 +32,8 @@ const contactSchema = new dynamoose.Schema({
   },
 });
 
-const Contact = dynamoose.model("Contacts", contactSchema);
+const Contact = dynamoose.model("phonebook_backend_contacts", contactSchema, {
+  create: false,
+});
 
 export default Contact;

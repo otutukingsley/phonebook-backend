@@ -1,4 +1,3 @@
-import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import dynamoose from "dynamoose";
 import dotenv from "dotenv";
 
@@ -14,14 +13,16 @@ if (
   );
 }
 
-const client = new DynamoDBClient({
-  region: process.env.AWS_REGION,
+// Create new DynamoDB instance
+const ddb = new dynamoose.aws.ddb.DynamoDB({
   credentials: {
     accessKeyId: process.env.AWS_ACCESS_KEY_ID,
     secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
   },
+  region: process.env.AWS_REGION,
 });
 
-dynamoose.aws.ddb.set(client);
+// Set DynamoDB instance to the Dynamoose DDB instance
+dynamoose.aws.ddb.set(ddb);
 
 export default dynamoose;
