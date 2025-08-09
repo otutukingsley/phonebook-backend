@@ -1,0 +1,25 @@
+import dynamoose from "../config/dynamodb.js";
+
+const userSchema = new dynamoose.Schema({
+  email: {
+    type: String,
+    hashKey: true,
+    required: true,
+  },
+  name: {
+    type: String,
+    required: true,
+  },
+  password: {
+    type: String,
+    required: true,
+  },
+  createdAt: {
+    type: String,
+    default: () => new Date().toISOString(),
+  },
+});
+
+const User = dynamoose.model("Users", userSchema);
+
+export default User;

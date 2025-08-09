@@ -18,7 +18,7 @@ app.use(
   cors({
     credentials: true,
     methods: ["GET", "POST", "DELETE", "PUT"],
-    origin: ["http://localhost:3000"],
+    origin: ["http://localhost:3000", "http://localhost:5500"],
   })
 );
 

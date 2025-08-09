@@ -1,0 +1,37 @@
+import dynamoose from "../config/dynamodb.js";
+
+const contactSchema = new dynamoose.Schema({
+  id: {
+    type: String,
+    hashKey: true,
+    required: true,
+  },
+  userEmail: {
+    type: String,
+    rangeKey: true,
+    required: true,
+  },
+  name: {
+    type: String,
+    required: true,
+  },
+  email: {
+    type: String,
+    required: true,
+  },
+  phone: {
+    type: String,
+  },
+  type: {
+    type: String,
+    default: "personal",
+  },
+  createdAt: {
+    type: String,
+    default: () => new Date().toISOString(),
+  },
+});
+
+const Contact = dynamoose.model("Contacts", contactSchema);
+
+export default Contact;
