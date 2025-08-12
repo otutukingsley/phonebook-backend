@@ -45,4 +45,15 @@ export const loginUser = asyncHandler(async (req, res) => {
   res.json({ message: "Login successful" });
 });
 
-export default { getUser, loginUser };
+export const logoutUser = asyncHandler(async (req, res) => {
+  res.cookie("jwt", "", {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "strict",
+    expires: new Date(0), // This will make the cookie expire immediately
+  });
+
+  res.json({ message: "Logged out successfully" });
+});
+
+export default { getUser, loginUser, logoutUser };

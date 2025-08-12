@@ -1,7 +1,7 @@
 import express from "express";
 import { check } from "express-validator";
 import { protect } from "../middleware/auth.js";
-import { getUser, loginUser } from "../controllers/auth.js";
+import { getUser, loginUser, logoutUser } from "../controllers/auth.js";
 
 const router = express.Router();
 
@@ -14,5 +14,6 @@ router.post(
   ],
   loginUser
 );
+router.post("/logout", protect, logoutUser);
 
 export default router;
