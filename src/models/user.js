@@ -18,6 +18,10 @@ const userSchema = new dynamoose.Schema({
     type: String,
     default: () => new Date().toISOString(),
   },
+  updatedAt: {
+    type: String,
+    default: () => new Date().toISOString(),
+  },
 });
 
 const User = dynamoose.model("phonebook_backend_users", userSchema, {

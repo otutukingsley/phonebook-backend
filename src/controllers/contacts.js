@@ -38,21 +38,38 @@ export const addContact = asyncHandler(async (req, res) => {
 export const updateContact = asyncHandler(async (req, res) => {
   const { name, email, phone, type } = req.body;
 
-  const contact = await Contact.get({
+  // First get the existing contact
+  const existingContact = await Contact.get({
     id: req.params.id,
     userEmail: req.user.email,
   });
-  if (!contact) {
+
+  if (!existingContact) {
     res.status(404);
     throw new Error("Contact not found or not authorized");
   }
 
-  contact.name = name || contact.name;
-  contact.email = email || contact.email;
-  contact.phone = phone || contact.phone;
-  contact.type = type || contact.type;
+  // Prepare update with only changed fields
+  const updates = {
+    name: name || existingContact.name,
+    email: email || existingContact.email,
+    phone: phone || existingContact.phone,
+    type: type || existingContact.type,
+    updatedAt: new Date().toISOString(),
+  };
 
-  const updatedContact = await contact.save();
+  // Update the contact
+  const updatedContact = await Contact.update(
+    {
+      id: req.params.id,
+      userEmail: req.user.email,
+    },
+    updates,
+    {
+      returnValues: "ALL_NEW",
+    }
+  );
+
   res.json(updatedContact);
 });
 

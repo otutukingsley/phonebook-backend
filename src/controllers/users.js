@@ -44,3 +44,48 @@ export const registerUser = asyncHandler(async (req, res) => {
 
   res.status(201).json({ message: "User registered successfully" });
 });
+
+export const updateUser = asyncHandler(async (req, res) => {
+  const errors = validationResult(req);
+  if (!errors.isEmpty()) {
+    res.status(400);
+    throw new Error(
+      errors
+        .array()
+        .map((e) => e.msg)
+        .join(", ")
+    );
+  }
+
+  const { name, password } = req.body;
+
+  // Get existing user
+  const existingUser = await User.get({ email: req.user.email });
+  if (!existingUser) {
+    res.status(404);
+    throw new Error("User not found");
+  }
+
+  // Prepare updates
+  const updates = {
+    name: name || existingUser.name,
+    updatedAt: new Date().toISOString(),
+  };
+
+  // If password is being updated, hash it
+  if (password) {
+    const salt = await bcrypt.genSalt(10);
+    updates.password = await bcrypt.hash(password, salt);
+  }
+
+  // Update the user
+  const updatedUser = await User.update({ email: req.user.email }, updates, {
+    returnValues: "ALL_NEW",
+  });
+
+  res.json({
+    name: updatedUser.name,
+    email: updatedUser.email,
+    message: "Profile updated successfully",
+  });
+});

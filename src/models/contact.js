@@ -30,6 +30,10 @@ const contactSchema = new dynamoose.Schema({
     type: String,
     default: () => new Date().toISOString(),
   },
+  updatedAt: {
+    type: String,
+    default: () => new Date().toISOString(),
+  },
 });
 
 const Contact = dynamoose.model("phonebook_backend_contacts", contactSchema, {

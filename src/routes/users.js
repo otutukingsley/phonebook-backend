@@ -1,6 +1,7 @@
 import express from "express";
 import { check } from "express-validator";
-import { registerUser } from "../controllers/users.js";
+import { registerUser, updateUser } from "../controllers/users.js";
+import { protect } from "../middleware/auth.js";
 
 const router = express.Router();
 
@@ -15,6 +16,18 @@ router.post(
     ).isLength({ min: 6 }),
   ],
   registerUser
+);
+
+router.put(
+  "/profile",
+  [
+    protect,
+    check("name", "Name is required").optional().notEmpty(),
+    check("password", "Password must be at least 6 characters long")
+      .optional()
+      .isLength({ min: 6 }),
+  ],
+  updateUser
 );
 
 export default router;
