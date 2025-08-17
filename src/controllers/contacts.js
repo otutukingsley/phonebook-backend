@@ -20,7 +20,7 @@ export const addContact = asyncHandler(async (req, res) => {
     );
   }
 
-  const { name, email, phone, type } = req.body;
+  const { name, email, phone, address, notes, type } = req.body;
 
   const newContact = await Contact.create({
     id: uuidv4(),
@@ -28,6 +28,8 @@ export const addContact = asyncHandler(async (req, res) => {
     name,
     email,
     phone,
+    address,
+    notes,
     type: type || "personal",
     createdAt: new Date().toISOString(),
   });
@@ -36,7 +38,7 @@ export const addContact = asyncHandler(async (req, res) => {
 });
 
 export const updateContact = asyncHandler(async (req, res) => {
-  const { name, email, phone, type } = req.body;
+  const { name, email, phone, address, notes, type } = req.body;
 
   // First get the existing contact
   const existingContact = await Contact.get({
@@ -54,6 +56,8 @@ export const updateContact = asyncHandler(async (req, res) => {
     name: name || existingContact.name,
     email: email || existingContact.email,
     phone: phone || existingContact.phone,
+    address: address || existingContact.address,
+    notes: notes || existingContact.notes,
     type: type || existingContact.type,
     updatedAt: new Date().toISOString(),
   };

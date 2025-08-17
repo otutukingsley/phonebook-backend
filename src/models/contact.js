@@ -26,6 +26,14 @@ const contactSchema = new dynamoose.Schema({
     type: String,
     default: "personal",
   },
+  address: {
+    type: String,
+    required: false,
+  },
+  notes: {
+    type: String,
+    required: false,
+  },
   createdAt: {
     type: String,
     default: () => new Date().toISOString(),
