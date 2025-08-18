@@ -4,8 +4,16 @@ import Contact from "../models/contact.js";
 import { validationResult } from "express-validator";
 
 export const getContacts = asyncHandler(async (req, res) => {
-  const contacts = await Contact.query("userEmail").eq(req.user.email).exec();
-  res.json(contacts);
+  try {
+    const contacts = await Contact.query("userEmail")
+      .eq(req.user.email)
+      .using("userEmailIndex")
+      .exec();
+
+    res.json(contacts);
+  } catch (error) {
+    throw error;
+  }
 });
 
 export const addContact = asyncHandler(async (req, res) => {

@@ -46,6 +46,14 @@ const contactSchema = new dynamoose.Schema({
 
 const Contact = dynamoose.model("phonebook_backend_contacts", contactSchema, {
   create: false,
+  throughput: "ON_DEMAND",
+  indexes: {
+    userEmailIndex: {
+      type: "global",
+      hashKey: "userEmail",
+      projection: "ALL",
+    },
+  },
 });
 
 export default Contact;
