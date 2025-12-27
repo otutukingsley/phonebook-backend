@@ -14,6 +14,8 @@ router.post(
       "password",
       "Please enter a password with 6 or more characters"
     ).isLength({ min: 6 }),
+    check("securityQuestion", "Security question is required").not().isEmpty(),
+    check("securityAnswer", "Security answer is required").not().isEmpty(),
   ],
   registerUser
 );

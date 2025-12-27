@@ -17,7 +17,7 @@ export const registerUser = asyncHandler(async (req, res) => {
     );
   }
 
-  const { name, email, password } = req.body;
+  const { name, email, password, securityQuestion, securityAnswer } = req.body;
 
   const existingUser = await User.get({ email });
   if (existingUser) {
@@ -27,11 +27,17 @@ export const registerUser = asyncHandler(async (req, res) => {
 
   const salt = await bcrypt.genSalt(10);
   const hashedPassword = await bcrypt.hash(password, salt);
+  const hashedSecurityAnswer = await bcrypt.hash(
+    securityAnswer.toLowerCase(),
+    salt
+  );
 
   const user = await User.create({
     email,
     name,
     password: hashedPassword,
+    securityQuestion,
+    securityAnswer: hashedSecurityAnswer,
     createdAt: new Date().toISOString(),
   });
 
@@ -87,6 +93,7 @@ export const updateUser = asyncHandler(async (req, res) => {
   res.json({
     name: updatedUser.name,
     email: updatedUser.email,
+    securityQuestion: updatedUser.securityQuestion,
     message: "Profile updated successfully",
   });
 });

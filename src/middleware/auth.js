@@ -29,7 +29,11 @@ export const protect = asyncHandler(async (req, res, next) => {
       throw new Error("Not authorized, user not found");
     }
 
-    req.user = { email: user.email, name: user.name };
+    req.user = {
+      email: user.email,
+      name: user.name,
+      securityQuestion: user.securityQuestion,
+    };
     next();
   } catch (error) {
     res.status(401);

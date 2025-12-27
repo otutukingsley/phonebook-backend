@@ -56,4 +56,70 @@ export const logoutUser = asyncHandler(async (req, res) => {
   res.json({ message: "Logged out successfully" });
 });
 
-export default { getUser, loginUser, logoutUser };
+export const getSecurityQuestion = asyncHandler(async (req, res) => {
+  const errors = validationResult(req);
+  if (!errors.isEmpty()) {
+    res.status(400);
+    throw new Error(
+      errors
+        .array()
+        .map((e) => e.msg)
+        .join(", ")
+    );
+  }
+
+  const { email } = req.body;
+
+  const user = await User.get({ email });
+  if (!user) {
+    res.status(404);
+    throw new Error("User not found");
+  }
+
+  res.json({ question: user.securityQuestion });
+});
+
+export const resetPassword = asyncHandler(async (req, res) => {
+  const errors = validationResult(req);
+  if (!errors.isEmpty()) {
+    res.status(400);
+    throw new Error(
+      errors
+        .array()
+        .map((e) => e.msg)
+        .join(", ")
+    );
+  }
+
+  const { email, securityAnswer, newPassword } = req.body;
+
+  const user = await User.get({ email });
+  if (!user) {
+    res.status(404);
+    throw new Error("User not found");
+  }
+
+  const isMatch = await bcrypt.compare(
+    securityAnswer.toLowerCase(),
+    user.securityAnswer
+  );
+  if (!isMatch) {
+    res.status(401);
+    throw new Error("Security answer is incorrect");
+  }
+
+  const salt = await bcrypt.genSalt(10);
+  const hashedPassword = await bcrypt.hash(newPassword, salt);
+
+  await User.update(
+    { email },
+    {
+      password: hashedPassword,
+      updatedAt: new Date().toISOString(),
+    }
+  );
+
+  res.json({ message: "Password reset successfully" });
+});
+
+export default { getUser, loginUser, logoutUser, getSecurityQuestion, resetPassword };
