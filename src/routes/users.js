@@ -21,7 +21,7 @@ router.post(
 );
 
 router.put(
-  "/profile",
+  "/",
   [
     protect,
     check("name", "Name is required").optional().notEmpty(),
