@@ -1,6 +1,6 @@
 import express from "express";
 import { check } from "express-validator";
-import { registerUser, updateUser } from "../controllers/users.js";
+import { registerUser, updateUser, deleteUser } from "../controllers/users.js";
 import { protect } from "../middleware/auth.js";
 
 const router = express.Router();
@@ -29,5 +29,7 @@ router.put(
   ],
   updateUser
 );
+
+router.delete("/", protect, deleteUser);
 
 export default router;

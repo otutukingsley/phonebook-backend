@@ -20,11 +20,15 @@ app.use(
 
 app.use(cookieParser());
 
+const corsOrigins = process.env.CORS_ORIGINS
+  ? process.env.CORS_ORIGINS.split(",").map((origin) => origin.trim())
+  : ["http://localhost:3000", "http://localhost:5500"];
+
 app.use(
   cors({
     credentials: true,
     methods: ["GET", "POST", "DELETE", "PUT"],
-    origin: ["http://localhost:3000", "http://localhost:5500"],
+    origin: corsOrigins,
   })
 );
 

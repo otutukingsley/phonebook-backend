@@ -2,6 +2,7 @@ import asyncHandler from "express-async-handler";
 import bcrypt from "bcryptjs";
 import { validationResult } from "express-validator";
 import User from "../models/user.js";
+import Contact from "../models/contact.js";
 import generateToken from "../utils/generateToken.js";
 
 export const registerUser = asyncHandler(async (req, res) => {
@@ -88,4 +89,34 @@ export const updateUser = asyncHandler(async (req, res) => {
     email: updatedUser.email,
     message: "Profile updated successfully",
   });
+});
+
+export const deleteUser = asyncHandler(async (req, res) => {
+  const userEmail = req.user.email;
+
+  // Get all contacts for this user
+  const contacts = await Contact.query("userEmail")
+    .eq(userEmail)
+    .using("userEmailIndex")
+    .exec();
+
+  // Delete all contacts
+  if (contacts.length > 0) {
+    await Promise.all(
+      contacts.map((contact) =>
+        Contact.delete({ id: contact.id, userEmail: contact.userEmail })
+      )
+    );
+  }
+
+  // Delete the user
+  await User.delete({ email: userEmail });
+
+  // Clear the cookie
+  res.cookie("jwt", "", {
+    httpOnly: true,
+    expires: new Date(0),
+  });
+
+  res.json({ message: "Account deleted successfully" });
 });
