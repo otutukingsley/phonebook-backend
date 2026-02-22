@@ -20,6 +20,8 @@ provider:
             - dynamodb:PutItem
             - dynamodb:UpdateItem
             - dynamodb:DeleteItem
+            - dynamodb:DescribeTable
+            - dynamodb:BatchWriteItem
           Resource:
             - arn:aws:dynamodb:${aws:region}:${aws:accountId}:table/phonebook_backend_*
 
