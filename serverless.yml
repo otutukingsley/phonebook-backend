@@ -8,6 +8,7 @@ provider:
   environment:
     NODE_ENV: lambda
     JWT_SECRET: ${env:JWT_SECRET, 'super-secret-key'}
+    CORS_ORIGINS: "https://5qmkw11s5l.execute-api.us-east-1.amazonaws.com"
   iam:
     role:
       statements:
