@@ -15,7 +15,7 @@ const app = express();
 app.use(
   express.json({
     limit: "100mb",
-  })
+  }),
 );
 
 app.use(cookieParser());
@@ -29,7 +29,7 @@ app.use(
     credentials: true,
     methods: ["GET", "POST", "DELETE", "PUT"],
     origin: corsOrigins,
-  })
+  }),
 );
 
 if (process.env.NODE_ENV === "development") {
@@ -49,6 +49,11 @@ app.use(notFound);
 app.use(errorHandler);
 
 const port = process.env.PORT || 5500;
-app.listen(port, () => {
-  console.log(`Server running on port ${port}`);
-});
+
+if (process.env.NODE_ENV !== "lambda") {
+  app.listen(port, () => {
+    console.log(`Server running on port ${port}`);
+  });
+}
+
+export default app;

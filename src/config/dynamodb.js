@@ -3,26 +3,15 @@ import dotenv from "dotenv";
 
 dotenv.config();
 
-if (
-  !process.env.AWS_REGION ||
-  !process.env.AWS_ACCESS_KEY_ID ||
-  !process.env.AWS_SECRET_ACCESS_KEY
-) {
-  throw new Error(
-    "Missing required AWS environment variables: AWS_REGION, AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY"
-  );
-}
-
-// Create new DynamoDB instance
 const ddb = new dynamoose.aws.ddb.DynamoDB({
   credentials: {
     accessKeyId: process.env.AWS_ACCESS_KEY_ID,
     secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
+    sessionToken: process.env.AWS_SESSION_TOKEN,
   },
-  region: process.env.AWS_REGION,
+  region: process.env.AWS_REGION || "us-east-1",
 });
 
-// Set DynamoDB instance to the Dynamoose DDB instance
 dynamoose.aws.ddb.set(ddb);
 
 export default dynamoose;
