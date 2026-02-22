@@ -37,11 +37,11 @@ functions:
           method: ANY
           cors: true
 
-
 resources:
   Resources:
     UsersTable:
       Type: AWS::DynamoDB::Table
+      DeletionPolicy: Retain
       Properties:
         TableName: phonebook_backend_users
         AttributeDefinitions:
@@ -54,6 +54,7 @@ resources:
 
     ContactsTable:
       Type: AWS::DynamoDB::Table
+      DeletionPolicy: Retain
       Properties:
         TableName: phonebook_backend_contacts
         AttributeDefinitions:
