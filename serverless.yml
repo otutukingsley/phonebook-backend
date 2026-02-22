@@ -37,41 +37,13 @@ functions:
           method: ANY
           cors: true
 
-resources:
-  Resources:
-    UsersTable:
-      Type: AWS::DynamoDB::Table
-      DeletionPolicy: Retain
-      Properties:
-        TableName: phonebook_backend_users
-        AttributeDefinitions:
-          - AttributeName: email
-            AttributeType: S
-        KeySchema:
-          - AttributeName: email
-            KeyType: HASH
-        BillingMode: PAY_PER_REQUEST
-
-    ContactsTable:
-      Type: AWS::DynamoDB::Table
-      DeletionPolicy: Retain
-      Properties:
-        TableName: phonebook_backend_contacts
-        AttributeDefinitions:
-          - AttributeName: id
-            AttributeType: S
-          - AttributeName: userEmail
-            AttributeType: S
-        KeySchema:
-          - AttributeName: id
-            KeyType: HASH
-          - AttributeName: userEmail
-            KeyType: RANGE
-        BillingMode: PAY_PER_REQUEST
-        GlobalSecondaryIndexes:
-          - IndexName: userEmailIndex
-            KeySchema:
-              - AttributeName: userEmail
-                KeyType: HASH
-            Projection:
-              ProjectionType: ALL
+# NOTE: Existing tables (phonebook_backend_users, phonebook_backend_contacts)
+# are managed outside CloudFormation. When adding NEW tables, define them here:
+# resources:
+#   Resources:
+#     NewTable:
+#       Type: AWS::DynamoDB::Table
+#       DeletionPolicy: Retain
+#       Properties:
+#         TableName: phonebook_backend_newtable
+#         ...
