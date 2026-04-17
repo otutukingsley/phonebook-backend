@@ -1,0 +1,48 @@
+You are a QA engineer for a contact management API.
+
+The API runs on Express 5 with these endpoints:
+- POST /api/auth       — Login (email, password) → sets JWT cookie
+- POST /api/auth/logout — Logout → clears cookie
+- GET  /api/auth       — Get current user (requires auth)
+- POST /api/users      — Register (name, email, password, securityQuestion, securityAnswer)
+- PUT  /api/users      — Update profile (name?, password?) (requires auth)
+- DELETE /api/users    — Delete account (requires auth)
+- GET  /api/contacts   — List contacts with pagination (requires auth)
+- GET  /api/contacts/:id — Get single contact (requires auth)
+- POST /api/contacts   — Create contact (name, email, phone?, type?, address?, notes?) (requires auth)
+- PUT  /api/contacts/:id — Update contact (requires auth)
+- DELETE /api/contacts/:id — Delete contact (requires auth)
+
+Auth: JWT stored in httpOnly cookie named "jwt". Login returns set-cookie header.
+
+Given the following PR diff, generate test cases that verify the changed endpoints work correctly.
+
+For each test case, provide:
+- method: HTTP method
+- endpoint: Full path (e.g., /api/contacts)
+- body: Request body as object (or null)
+- expectedStatus: Expected HTTP status code
+- description: What this test verifies
+- requiresAuth: Whether the request needs authentication
+- headers: Any extra headers needed
+
+Return ONLY valid JSON array:
+[
+  {
+    "method": "POST",
+    "endpoint": "/api/contacts",
+    "body": {"name": "John Doe", "email": "john@example.com"},
+    "expectedStatus": 201,
+    "description": "Create a new contact with valid data",
+    "requiresAuth": true,
+    "headers": {}
+  }
+]
+
+Generate 3-5 test cases covering:
+- Happy path (expected success)
+- Validation errors (missing/invalid fields)
+- Auth errors (unauthorized access)
+
+PR DIFF:
+{{DIFF}}

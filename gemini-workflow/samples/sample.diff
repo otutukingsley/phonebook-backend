@@ -1,0 +1,113 @@
+diff --git a/src/routes/contacts.js b/src/routes/contacts.js
+index a1b2c3d..e4f5g6h 100644
+--- a/src/routes/contacts.js
++++ b/src/routes/contacts.js
+@@ -1,6 +1,7 @@
+ import express from "express";
+ import { body, query } from "express-validator";
+ import {
++  favoriteContact,
+   getContacts,
+   getContact,
+   addContact,
+@@ -45,6 +46,12 @@ router
+     protect,
+     deleteContact
+   );
++
++// Favorite / unfavorite a contact
++router.put(
++  "/:id/favorite",
++  protect,
++  favoriteContact
++);
+
+ export default router;
+diff --git a/src/controllers/contacts.js b/src/controllers/contacts.js
+index h7i8j9k..l0m1n2o 100644
+--- a/src/controllers/contacts.js
++++ b/src/controllers/contacts.js
+@@ -118,3 +118,35 @@ const deleteContact = asyncHandler(async (req, res) => {
+
+   res.status(200).json({ message: "Contact deleted" });
+ });
++
++/**
++ * @desc    Toggle favorite status of a contact
++ * @route   PUT /api/contacts/:id/favorite
++ * @access  Private
++ */
++const favoriteContact = asyncHandler(async (req, res) => {
++  const { id } = req.params;
++  const userEmail = req.user.email;
++
++  const contact = await Contact.get({ id, userEmail });
++
++  if (!contact) {
++    res.status(404);
++    throw new Error("Contact not found");
++  }
++
++  // Toggle the favorite status
++  contact.isFavorite = !contact.isFavorite;
++  contact.updatedAt = new Date().toISOString();
++  await contact.save();
++
++  res.status(200).json({
++    id: contact.id,
++    name: contact.name,
++    email: contact.email,
++    isFavorite: contact.isFavorite,
++    message: contact.isFavorite ? "Contact added to favorites" : "Contact removed from favorites"
++  });
++});
++
+-export { getContacts, getContact, addContact, updateContact, deleteContact };
++export { getContacts, getContact, addContact, updateContact, deleteContact, favoriteContact };
+diff --git a/src/models/contact.js b/src/models/contact.js
+index p3q4r5s..t6u7v8w 100644
+--- a/src/models/contact.js
++++ b/src/models/contact.js
+@@ -28,6 +28,10 @@ const contactSchema = new dynamoose.Schema(
+       type: String,
+       default: "personal",
+     },
++    isFavorite: {
++      type: Boolean,
++      default: false,
++    },
+     address: {
+       type: String,
+     },
+diff --git a/app/pages/index.vue b/app/pages/index.vue
+index x9y0z1a..b2c3d4e 100644
+--- a/app/pages/index.vue
++++ b/app/pages/index.vue
+@@ -42,6 +42,15 @@
+               @click="openDeleteModal(contact)"
+             />
+           </div>
++          <button
++            class="absolute top-2 right-2 text-gray-400 hover:text-yellow-500 transition"
++            @click="toggleFavorite(contact)"
++          >
++            <span v-if="contact.isFavorite" class="text-yellow-500 text-xl">★</span>
++            <span v-else class="text-xl">☆</span>
++          </button>
+         </ContactCard>
+       </div>
+     </div>
+@@ -120,6 +129,18 @@ const openDeleteModal = (contact) => {
+   selectedContact.value = contact;
+   deleteModal.open();
+ };
++
++const toggleFavorite = async (contact) => {
++  try {
++    const { data } = await useApi().put(`/contacts/${contact.id}/favorite`);
++    contact.isFavorite = data.isFavorite;
++  } catch (err) {
++    console.error("Failed to toggle favorite:", err);
++  }
++};
+ </script>

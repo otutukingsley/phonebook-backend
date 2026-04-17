@@ -1,0 +1,15 @@
+{
+  "name": "gemini-workflow",
+  "version": "1.0.0",
+  "description": "AI workflow demo: PR Review + API Testing powered by Gemini",
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/workflow.js",
+    "review": "node scripts/reviewPR.js",
+    "generate": "node scripts/generateTests.js",
+    "test": "node scripts/runTests.js"
+  },
+  "dependencies": {
+    "@google/generative-ai": "^0.21.0"
+  }
+}
