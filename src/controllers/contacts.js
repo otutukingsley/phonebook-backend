@@ -144,6 +144,154 @@ export const updateContact = asyncHandler(async (req, res) => {
   res.json(updatedContact);
 });
 
+export const bulkAddContacts = asyncHandler(async (req, res) => {
+  const { contacts } = req.body;
+
+  if (!Array.isArray(contacts) || contacts.length === 0) {
+    res.status(400);
+    throw new Error("Please provide an array of contacts");
+  }
+
+  if (contacts.length > 50) {
+    res.status(400);
+    throw new Error("Maximum 50 contacts per bulk operation");
+  }
+
+  // Validate each contact has required fields
+  const invalid = contacts.filter((c) => !c.name || !c.email);
+  if (invalid.length > 0) {
+    res.status(400);
+    throw new Error(
+      `${invalid.length} contact(s) missing required fields (name, email)`
+    );
+  }
+
+  const now = new Date().toISOString();
+  const contactsToCreate = contacts.map((c) => ({
+    id: uuidv4(),
+    userEmail: req.user.email,
+    name: c.name,
+    email: c.email,
+    phone: c.phone || undefined,
+    address: c.address || undefined,
+    notes: c.notes || undefined,
+    type: c.type || "personal",
+    createdAt: now,
+  }));
+
+  // Dynamoose batchPut for efficient bulk insert
+  await Contact.batchPut(contactsToCreate);
+
+  res.status(201).json({
+    message: `${contactsToCreate.length} contacts created`,
+    count: contactsToCreate.length,
+    data: contactsToCreate,
+  });
+});
+
+export const bulkUpdateContacts = asyncHandler(async (req, res) => {
+  const { contacts } = req.body;
+
+  if (!Array.isArray(contacts) || contacts.length === 0) {
+    res.status(400);
+    throw new Error("Please provide an array of contacts to update");
+  }
+
+  if (contacts.length > 50) {
+    res.status(400);
+    throw new Error("Maximum 50 contacts per bulk operation");
+  }
+
+  // Validate each contact has an id
+  const invalid = contacts.filter((c) => !c.id);
+  if (invalid.length > 0) {
+    res.status(400);
+    throw new Error(`${invalid.length} contact(s) missing required field (id)`);
+  }
+
+  const results = { updated: [], failed: [] };
+  const now = new Date().toISOString();
+
+  for (const c of contacts) {
+    try {
+      const existing = await Contact.get({
+        id: c.id,
+        userEmail: req.user.email,
+      });
+
+      if (!existing) {
+        results.failed.push({ id: c.id, reason: "Not found or not authorized" });
+        continue;
+      }
+
+      const updates = {};
+      if (c.name) updates.name = c.name;
+      if (c.email) updates.email = c.email;
+      if (c.phone !== undefined) updates.phone = c.phone;
+      if (c.address !== undefined) updates.address = c.address;
+      if (c.notes !== undefined) updates.notes = c.notes;
+      if (c.type) updates.type = c.type;
+      updates.updatedAt = now;
+
+      const updated = await Contact.update(
+        { id: c.id, userEmail: req.user.email },
+        updates,
+        { returnValues: "ALL_NEW" }
+      );
+      results.updated.push(updated);
+    } catch (err) {
+      results.failed.push({ id: c.id, reason: err.message });
+    }
+  }
+
+  res.json({
+    message: `${results.updated.length} updated, ${results.failed.length} failed`,
+    updated: results.updated,
+    failed: results.failed,
+  });
+});
+
+export const bulkDeleteContacts = asyncHandler(async (req, res) => {
+  const { ids } = req.body;
+
+  if (!Array.isArray(ids) || ids.length === 0) {
+    res.status(400);
+    throw new Error("Please provide an array of contact IDs");
+  }
+
+  if (ids.length > 50) {
+    res.status(400);
+    throw new Error("Maximum 50 contacts per bulk operation");
+  }
+
+  const results = { deleted: [], failed: [] };
+
+  for (const id of ids) {
+    try {
+      const contact = await Contact.get({
+        id,
+        userEmail: req.user.email,
+      });
+
+      if (!contact) {
+        results.failed.push({ id, reason: "Not found or not authorized" });
+        continue;
+      }
+
+      await contact.delete();
+      results.deleted.push(id);
+    } catch (err) {
+      results.failed.push({ id, reason: err.message });
+    }
+  }
+
+  res.json({
+    message: `${results.deleted.length} deleted, ${results.failed.length} failed`,
+    deleted: results.deleted,
+    failed: results.failed,
+  });
+});
+
 export const deleteContact = asyncHandler(async (req, res) => {
   const contact = await Contact.get({
     id: req.params.id,
